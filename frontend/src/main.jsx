@@ -1,0 +1,17 @@
+﻿import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
+import Protected from './components/Protected'
+import Layout from './components/Layout'
+import Auth from './pages/Auth'
+import Dashboard from './pages/Dashboard'
+import Scanner from './pages/Scanner'
+import History from './pages/History'
+import Module from './pages/Module'
+import Investigation from './pages/Investigation'
+import Career from './pages/Career'
+import './styles.css'
+if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><ThemeProvider><BrowserRouter><AuthProvider><Routes><Route path="/login" element={<Auth/>}/><Route path="/register" element={<Auth register/>}/><Route element={<Protected/>}><Route element={<Layout/>}><Route index element={<Dashboard/>}/><Route path="scanner" element={<Scanner/>}/><Route path="history" element={<History/>}/><Route path="investigations/:id" element={<Investigation/>}/><Route path="company" element={<Module kind="company"/>}/><Route path="recruiter" element={<Module kind="recruiter"/>}/><Route path="offers" element={<Module kind="offers"/>}/><Route path="risk" element={<Module kind="risk"/>}/><Route path="alerts" element={<Module kind="alerts"/>}/><Route path="career" element={<Career/>}/><Route path="settings" element={<Module kind="settings"/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Route></Route></Routes></AuthProvider></BrowserRouter></ThemeProvider></React.StrictMode>)
