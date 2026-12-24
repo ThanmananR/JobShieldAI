@@ -2,14 +2,14 @@ FROM python:3.11-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    UPLOAD_DIR=/var/data/uploads
+    UPLOAD_DIR=/tmp/jobshield-uploads
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gosu tesseract-ocr tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home jobshield \
-    && mkdir -p /var/data/uploads \
-    && chown jobshield:jobshield /var/data/uploads
+    && mkdir -p /tmp/jobshield-uploads \
+    && chown jobshield:jobshield /tmp/jobshield-uploads
 
 WORKDIR /app
 COPY requirements.txt ./

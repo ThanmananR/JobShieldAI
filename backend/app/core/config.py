@@ -1,5 +1,6 @@
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
@@ -24,11 +25,14 @@ class Settings(BaseSettings):
     @field_validator("database_url", mode="before")
     @classmethod
     def normalize_postgres_driver(cls, value: str) -> str:
-        if value.startswith("postgres://"):
-            return "postgresql+psycopg://" + value.removeprefix("postgres://")
-        if value.startswith("postgresql://"):
-            return "postgresql+psycopg://" + value.removeprefix("postgresql://")
-        return value
+        url = make_url(value)
+        backend = url.drivername.split("+", 1)[0]
+        if backend not in {"postgres", "postgresql"}:
+            return value
+        query = dict(url.query)
+        if (url.host or "").lower().endswith(".neon.tech"):
+            query.setdefault("sslmode", "require")
+        return url.set(drivername="postgresql+psycopg", query=query).render_as_string(hide_password=False)
 
     @field_validator("cors_origins")
     @classmethod

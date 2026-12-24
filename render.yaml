@@ -6,24 +6,21 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     region: singapore
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
-    preDeployCommand: alembic upgrade head
-    disk:
-      name: jobshield-uploads
-      mountPath: /var/data/uploads
-      sizeGB: 1
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: jobshield-production
-          property: connectionString
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: RUN_MIGRATIONS
+        value: "true"
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
       - key: UPLOAD_DIR
-        value: /var/data/uploads
+        value: /tmp/jobshield-uploads
       - key: MAX_UPLOAD_MB
         value: "10"
       - key: LLM_PROVIDER
@@ -42,13 +39,3 @@ services:
         value: "90"
       - key: INVESTIGATION_REQUESTS_PER_MINUTE
         value: "5"
-
-databases:
-  - name: jobshield-production
-    databaseName: jobshield
-    user: jobshield_app
-    region: singapore
-    plan: basic-256mb
-    diskSizeGB: 1
-    postgresMajorVersion: "16"
-    ipAllowList: []

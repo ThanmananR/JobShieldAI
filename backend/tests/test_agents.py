@@ -453,6 +453,39 @@ def test_configuration_uses_installed_psycopg_driver_for_managed_postgres_urls()
     assert config.database_url.startswith("postgresql+psycopg://")
 
 
+def test_neon_database_url_uses_psycopg_and_requires_ssl():
+    from sqlalchemy.engine import make_url
+    from app.core.config import Settings
+    config = Settings(jwt_secret_key="test-only-secret-key-not-for-any-deployment-123456789",
+                      database_url="postgresql://worker:placeholder@ep-example-pooler.us-east-2.aws.neon.tech/jobshield")
+    parsed = make_url(config.database_url)
+    assert parsed.drivername == "postgresql+psycopg"
+    assert parsed.query["sslmode"] == "require"
+
+
+def test_neon_database_url_preserves_stricter_ssl_setting():
+    from sqlalchemy.engine import make_url
+    from app.core.config import Settings
+    config = Settings(jwt_secret_key="test-only-secret-key-not-for-any-deployment-123456789",
+                      database_url="postgresql://worker:placeholder@ep-example.neon.tech/jobshield?sslmode=verify-full")
+    assert make_url(config.database_url).query["sslmode"] == "verify-full"
+
+
+def test_neon_pooled_endpoint_uses_neon_pooler_without_local_pool():
+    from sqlalchemy.pool import NullPool
+    from app.database.session import engine_pool_options
+    options = engine_pool_options("postgresql+psycopg://worker:placeholder@ep-example-pooler.us-east-2.aws.neon.tech/jobshield?sslmode=require")
+    assert options["poolclass"] is NullPool
+    assert options["pool_pre_ping"] is True
+
+
+def test_non_neon_database_uses_small_bounded_sqlalchemy_pool():
+    from app.database.session import engine_pool_options
+    options = engine_pool_options("postgresql+psycopg://worker:placeholder@db.example:5432/jobshield")
+    assert options["pool_size"] == 3
+    assert options["max_overflow"] == 0
+
+
 def test_company_name_without_url_routes_and_uses_tavily_leads(monkeypatch):
     from app.agents import specialists
     calls = []
